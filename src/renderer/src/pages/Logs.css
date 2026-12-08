@@ -1,0 +1,54 @@
+.logs-page { max-width: 1180px; }
+.logs-card { padding: 0; overflow: hidden; }
+.logs-toolbar {
+  display: grid;
+  grid-template-columns: 190px 160px 150px minmax(70px, 1fr);
+  align-items: end;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  border-bottom: 1px solid var(--border);
+}
+.logs-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.logs-toolbar select {
+  height: 36px;
+  padding: 0 9px;
+  appearance: auto;
+  font-size: 12px;
+  text-transform: none;
+}
+.logs-count {
+  align-self: center;
+  justify-self: end;
+  font-size: 12px;
+}
+.logs-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-color: rgb(229 72 77 / 28%);
+}
+.logs-error p { margin: 6px 0 0; }
+.logs-empty-explain {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.logs-empty-explain p { margin: 8px 0 0; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .logs-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .logs-count { justify-self: start; }
+}

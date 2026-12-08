@@ -1,0 +1,82 @@
+.usage-page { max-width: 1180px; }
+.usage-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+  gap: var(--spacing-4);
+}
+.usage-budget-card,
+.today-card,
+.account-usage-card { min-height: 180px; }
+.usage-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-5);
+}
+.usage-card-heading h2 {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+.usage-caption { margin: 12px 0 0; font-size: 12px; }
+.progress--small { height: 6px; margin-top: 8px; }
+.today-tokens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-3);
+}
+.today-tokens .stat-card {
+  min-height: 98px;
+  padding: var(--spacing-3);
+  box-shadow: none;
+  background: var(--surface-2);
+}
+.today-tokens .stat-card__value { margin-top: 8px; font-size: 20px; }
+.today-tokens .stat-card__detail { display: none; }
+.usage-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-color: rgb(229 72 77 / 28%);
+}
+.usage-error p { margin: 6px 0 0; }
+.account-usage-card { min-height: 220px; }
+.account-usage-list { border-top: 1px solid var(--border); }
+.account-usage-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(180px, 260px);
+  align-items: center;
+  gap: var(--spacing-5);
+  min-height: 88px;
+  border-bottom: 1px solid var(--border);
+}
+.account-usage-row:last-child { border-bottom: 0; }
+.account-usage-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.account-usage-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-usage-name > span { margin-top: 3px; font-size: 12px; }
+.account-usage-badges {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+.account-usage-progress { min-width: 0; }
+.account-usage-value {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+.usage-empty { margin: 30px 0; text-align: center; }
+
+@media (max-width: 900px) {
+  .usage-summary { grid-template-columns: 1fr; }
+  .account-usage-row { grid-template-columns: 1fr; gap: 10px; padding: 12px 0; }
+  .account-usage-value { text-align: left; }
+}

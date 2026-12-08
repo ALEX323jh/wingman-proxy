@@ -1,0 +1,257 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: existing Wingman UI · signature: recent request log · modes: dark+light · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V4 · weakest: S, a summary can be generic; every figure is computed from live IPC data. */
+.dashboard-page {
+  min-width: 0;
+}
+
+.dashboard-heading {
+  align-items: flex-start;
+  gap: var(--spacing-4);
+}
+
+.dashboard-heading h2 {
+  margin: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+  font-size: 20px;
+}
+
+.dashboard-refresh {
+  flex: 0 0 auto;
+  min-height: 40px;
+}
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4);
+}
+
+.dashboard-gateway-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.dashboard-gateway-heading h3,
+.dashboard-budget-card h3,
+.dashboard-routing-card h3,
+.dashboard-recent-heading h3 {
+  margin: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+  font-size: 16px;
+}
+
+.dashboard-gateway-port {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dashboard-base-url {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.dashboard-base-url code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.dashboard-base-url .button {
+  min-height: 36px;
+}
+
+.dashboard-gateway-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--spacing-2) var(--spacing-3);
+  font-size: 12px;
+}
+
+.dashboard-copy-feedback {
+  color: var(--success);
+}
+
+
+.dashboard-page .dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-4);
+}
+
+.dashboard-budget-card,
+.dashboard-routing-card {
+  min-width: 0;
+}
+
+.dashboard-budget-card {
+  grid-column: 1 / -1;
+  min-height: 180px;
+}
+
+.dashboard-budget-card .card__header,
+.dashboard-routing-card .card__header {
+  gap: var(--spacing-3);
+  align-items: flex-start;
+  margin-bottom: var(--spacing-4);
+}
+
+.dashboard-budget-card h3,
+.dashboard-routing-card h3 {
+  font-size: 15px;
+}
+
+.dashboard-budget-caption {
+  margin: var(--spacing-2) 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dashboard-budget-total {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+
+.dashboard-budget-percent {
+  display: block;
+  margin: var(--spacing-2) 0 0;
+  color: var(--text);
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.dashboard-budget-card .progress {
+  width: 100%;
+  margin-top: var(--spacing-4);
+}
+
+.dashboard-strategy-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dashboard-strategy-field .text-input {
+  width: 100%;
+  min-height: 40px;
+}
+
+.dashboard-page .text-input:focus-visible,
+.dashboard-page button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dashboard-feedback,
+.dashboard-restart-hint,
+.dashboard-strategy-error {
+  margin: var(--spacing-3) 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dashboard-feedback {
+  color: var(--muted);
+}
+
+.dashboard-restart-hint {
+  color: var(--warn);
+}
+
+.dashboard-strategy-error {
+  color: var(--danger);
+}
+
+.dashboard-recent {
+  min-width: 0;
+}
+
+.dashboard-recent-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-3);
+}
+
+.dashboard-recent-heading > span {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
+.dashboard-state-card {
+  min-height: 100px;
+}
+
+.dashboard-state-card p {
+  margin: var(--spacing-2) 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dashboard-error {
+  gap: var(--spacing-3);
+}
+
+.dashboard-error button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dashboard-page .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dashboard-page button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@media (max-width: 60rem) {
+  .dashboard-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-page .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .dashboard-heading {
+    flex-direction: column;
+  }
+
+  .dashboard-refresh {
+    width: 100%;
+  }
+
+  .dashboard-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-summary > .stat-card {
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "wingman",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./out/main/index.js",
+  "type": "module",
+  "description": "Local GitHub Copilot gateway with account pooling, quota-aware routing, and Codex/Claude/OpenAI compatibility",
+  "author": "Wingman",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "dist": "npm run build && electron-builder --win nsis --publish never",
+    "lint": "eslint . --ext .ts,.tsx",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "smoke": "vite-node scripts/smoke.ts",
+    "typecheck": "tsc --noEmit",
+    "verify": "vite-node scripts/verify-accounts.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.12",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "electron": "39.2.7",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "3.1.0",
+    "eslint": "8.57.1",
+    "prettier": "3.6.2",
+    "typescript": "5.9.3",
+    "vite": "6.4.1",
+    "vitest": "2.1.9"
+  }
+}
