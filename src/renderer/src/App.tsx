@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
 import { Dashboard } from './pages/Dashboard'
 import { Accounts } from './pages/Accounts'
@@ -14,11 +13,6 @@ export type Page = 'dashboard' | 'accounts' | 'models' | 'usage' | 'logs' | 'sta
 export default function App() {
   const [page, setPage] = useState<Page>('dashboard')
   const [addOpen, setAddOpen] = useState(false)
-
-  const onAddAccount = (): void => {
-    setPage('accounts')
-    setAddOpen(true)
-  }
 
   let content
   if (page === 'accounts') {
@@ -40,9 +34,8 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <Sidebar page={page} onNavigate={setPage} />
+      <TopBar page={page} onNavigate={setPage} />
       <main className="main-column">
-        <TopBar page={page} onAddAccount={onAddAccount} />
         <div className="content">{content}</div>
       </main>
     </div>

@@ -18,6 +18,7 @@
     "verify": "vite-node scripts/verify-accounts.ts"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "fastify": "^5.12.8",
     "react": "19.2.0",
     "react-dom": "19.2.0"

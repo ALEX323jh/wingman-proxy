@@ -704,7 +704,7 @@ Rename, Remove, tray lifecycle and all current API calls.
 #### R0.1 - Step 0 audit - done
 Status: done (2026-12-09). UI-action-to-handler matrix and conflicts recorded; no code changed.
 
-#### R0.2 - Baseline branch and commit - todo
+#### R0.2 - Baseline branch and commit - done
 Depends: plan approval. Files: Git metadata only.
 Steps: inspect status/diff; confirm `.env`, credentials, `node_modules`, `out`, `dist`, `.briefs` are
 excluded; create branch `redesign-ui`; commit current state as `chore: baseline before UI redesign`.
@@ -713,8 +713,8 @@ dependency directory committed.
 Verify: `git branch --show-current`, `git status --short`, `git log -1 --oneline`, `git ls-files`.
 Owner: manager (Git only, no application code).
 
-#### R1 - Stage 1 tokens, fonts and shell - todo
-Depends: R0.2. Files: `src/renderer/src/styles.css`, `App.tsx`, `components/TopBar.tsx`,
+#### R1 - Stage 1 tokens, fonts and shell - done (account 1 / t64-t66)
+Depends: R0.2. Implementation complete. Copilot Fusion worked after CLI update to 1.0.124. Automated checks pass; visual checks at 1200x800 and 900x600, dark and light, all routes, no console errors. Commit: `feat(ui): stage 1 shell and tokens`. Files: `src/renderer/src/styles.css`, `App.tsx`, `components/TopBar.tsx`,
 `main.tsx`, local font assets/package entry, shell-only CSS. Do not touch pages, main, preload,
 shared API/types or tests.
 Requirements: exact Stage 1 tokens/type/spacing/radii; local Inter variable; 62px topbar with brand,
