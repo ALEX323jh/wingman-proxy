@@ -724,7 +724,7 @@ Acceptance: shell matches Stage 1; all routes render; page logic unchanged; both
 Verify: lint, typecheck, `npm test`, build, `npm run dev` visual/console check.
 Commit after review: `feat(ui): stage 1 shell and tokens`.
 
-#### R2 - Stage 2 shared components - todo
+#### R2 - Stage 2 shared components - done (account 1 / t67; fix account 2 / t68)
 Depends: R1. Files: `components/ui.tsx`, `components/Modal.tsx`, `styles.css`, new shared component/CSS.
 Do not touch page behavior, main/preload/shared API or tests.
 Requirements: buttons/icon buttons, badges with dot+text, toggles, quota bars, inputs/selects, dense
@@ -733,6 +733,7 @@ No review canvas as product screens.
 Acceptance: shared primitives match the spec; existing pages compile/render; focus/disabled/loading/
 reduced-motion correct.
 Verify: lint, typecheck, `npm test`, build, `npm run dev` both themes.
+Reviewed: automated checks passed; visual checks at 1200x800 and 900x600, dark and light; Accounts/Models/Usage/Settings render; Add account and Rename dialogs open, trap focus and return focus; no console errors.
 
 #### R3a - Stage 3 Dashboard - todo
 Depends: R2. Files: `pages/Dashboard.tsx`, `Dashboard.css`, `components/RequestLogTable.tsx/.css`.
