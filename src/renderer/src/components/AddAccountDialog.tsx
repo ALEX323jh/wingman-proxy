@@ -218,7 +218,35 @@ export function AddAccountDialog({
   }
 
   return (
-    <Modal open={open} title="Add account" onClose={close} busy={submitting}>
+    <Modal
+      open={open}
+      title="Add account"
+      onClose={close}
+      busy={submitting}
+      footer={
+        tab === 'device' ? (
+          <>
+            <Button variant="secondary" onClick={close}>Cancel</Button>
+            {flowState === 'idle' || flowState === 'starting' ? (
+              <Button variant="primary" disabled>Starting...</Button>
+            ) : flowState === 'waiting' ? (
+              <Button variant="primary" disabled>Waiting...</Button>
+            ) : flowState === 'success' ? (
+              <Button variant="primary" onClick={close}>Done</Button>
+            ) : (
+              <Button variant="primary" onClick={() => resetDevice()}>Retry</Button>
+            )}
+          </>
+        ) : (
+          <>
+            <Button variant="secondary" onClick={close} disabled={submitting}>Cancel</Button>
+            <Button variant="primary" type="submit" form="paste-account-form" disabled={submitting}>
+              {submitting ? 'Adding...' : 'Add account'}
+            </Button>
+          </>
+        )
+      }
+    >
       <div className="dialog-tabs" role="tablist" aria-label="Add account method">
         <button
           type="button"
@@ -245,7 +273,7 @@ export function AddAccountDialog({
           {flowState === 'idle' || flowState === 'starting' ? (
             <div className="device-loading">
               <span className="spinner" />
-              <p>Starting GitHub authorization…</p>
+              <p>Starting GitHub authorization...</p>
             </div>
           ) : flowState === 'waiting' && deviceStart ? (
             <>
@@ -272,32 +300,28 @@ export function AddAccountDialog({
               </div>
               <div className="device-status">
                 <span className="spinner spinner--small" />
-                <span>Waiting for authorization…</span>
+                <span>Waiting for authorization...</span>
                 <span className="countdown mono">{formatCountdown()}</span>
               </div>
               <p className="form-hint">Keep this window open.</p>
             </>
           ) : flowState === 'success' ? (
             <div className="device-loading">
-              <span className="success-mark">✓</span>
+              <span className="success-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m5 12 4 4L19 6" />
+                </svg>
+              </span>
               <p>Account connected</p>
             </div>
           ) : (
             <div className="device-error">
               {error && <div className="inline-error" role="alert">{error}</div>}
-              <Button
-                variant="primary"
-                onClick={() => {
-                  resetDevice()
-                }}
-              >
-                Try again
-              </Button>
             </div>
           )}
         </div>
       ) : (
-        <form className="account-form paste-form" onSubmit={submit}>
+        <form id="paste-account-form" className="account-form paste-form" onSubmit={submit}>
           {error && <div className="inline-error" role="alert">{error}</div>}
           <label>
             <span>Name</span>
@@ -368,12 +392,6 @@ export function AddAccountDialog({
           <p className="form-hint">
             OAuth tokens (gho_/ghu_) are routable; PATs (github_pat_/ghp_) are stored but cannot call inference.
           </p>
-          <div className="modal__actions">
-            <Button variant="secondary" onClick={close} disabled={submitting}>Cancel</Button>
-            <Button variant="primary" type="submit" disabled={submitting}>
-              {submitting ? 'Adding...' : 'Add account'}
-            </Button>
-          </div>
         </form>
       )}
     </Modal>

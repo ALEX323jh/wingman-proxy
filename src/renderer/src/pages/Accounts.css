@@ -1,35 +1,194 @@
+.accounts-page .section-heading h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+}
+
+.accounts-page .accounts-table-card {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
 .accounts-page .accounts-table {
   min-width: 820px;
 }
 
-.accounts-page .accounts-table th:nth-child(1),
-.accounts-page .accounts-table td:nth-child(1) {
-  width: 66px;
+.accounts-page .accounts-table th {
+  height: 32px;
 }
 
-.accounts-page .accounts-table th:nth-child(2),
-.accounts-page .accounts-table td:nth-child(2) {
-  width: 180px;
+.accounts-page .accounts-table td {
+  height: 42px;
+  padding-block: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.accounts-page .accounts-table th:nth-child(3),
-.accounts-page .accounts-table td:nth-child(3) {
-  width: 110px;
+.accounts-page .accounts-table th,
+.accounts-page .accounts-table td {
+  padding-inline: 11px;
 }
 
-.accounts-page .accounts-table th:nth-child(4),
-.accounts-page .accounts-table td:nth-child(4) {
-  width: 74px;
+.accounts-page .account-cell {
+  display: block;
+  line-height: 1.15;
 }
 
-.accounts-page .accounts-table th:nth-child(5),
-.accounts-page .accounts-table td:nth-child(5) {
-  width: 132px;
+.accounts-page .account-name-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
 
-.accounts-page .accounts-table th:nth-child(6),
-.accounts-page .accounts-table td:nth-child(6) {
-  width: 170px;
+.accounts-page .account-cell strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+
+.accounts-page .account-login {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.1;
+}
+
+.accounts-page .tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-left: 0;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.accounts-page .tag::before {
+  content: none;
+}
+
+.accounts-page .account-hint {
+  display: block;
+  margin-top: 1px;
+  color: var(--subtle);
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+.accounts-page .account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.accounts-page .account-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.accounts-page .account-status--healthy { color: var(--good); }
+.accounts-page .account-status--warn { color: var(--warn); }
+.accounts-page .account-status--danger { color: var(--danger); }
+.accounts-page .account-status--neutral { color: var(--muted); }
+
+.accounts-page .toggle {
+  width: 34px;
+  height: 19px;
+}
+
+.accounts-page .toggle span {
+  width: 13px;
+  height: 13px;
+}
+
+.accounts-page .priority-input {
+  width: 58px;
+  height: 28px;
+  border: 1px solid var(--strong);
+  border-radius: 5px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  padding: 0 7px;
+}
+
+.accounts-page .budget-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.accounts-page .mini-progress {
+  width: 88px;
+  height: 4px;
+  flex: 0 0 88px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+.accounts-page .mini-progress div {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+.accounts-page .budget-unknown {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.accounts-page .row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.accounts-page .row-actions .button {
+  height: 32px;
+}
+
+.accounts-page .star-button {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  padding: 0;
+}
+
+.accounts-page .remove-button {
+  height: 32px;
+  padding-inline: 9px;
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--surface);
+}
+
+.accounts-page .accounts-skeleton {
+  width: 70%;
+  max-width: 120px;
 }
 
 .accounts-page .account-context-menu {
@@ -38,7 +197,7 @@
   min-width: 120px;
   padding: 5px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: 5px;
   background: var(--surface);
   box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
 }
@@ -63,7 +222,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px 18px 18px;
+  padding: 20px;
 }
 
 .accounts-page .rename-form label {
@@ -73,4 +232,72 @@
   color: var(--muted);
   font-size: 12px;
   font-weight: 700;
+}
+
+.accounts-page .remove-confirmation {
+  padding: 20px;
+  line-height: 1.55;
+}
+
+.accounts-page .remove-confirmation p {
+  margin: 0;
+}
+
+.accounts-page .remove-confirmation p + p {
+  margin-top: 8px;
+}
+
+.accounts-page .modal {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100vh - 40px);
+  max-width: none;
+  overflow-y: auto;
+}
+
+.accounts-page .modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.accounts-page .dialog-tabs {
+  display: flex;
+  gap: 18px;
+  padding: 0 20px;
+}
+
+.accounts-page .dialog-tab {
+  height: auto;
+  padding: 14px 0 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.accounts-page .dialog-tab--active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.accounts-page .account-form label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.accounts-page .account-form input,
+.accounts-page .account-form .text-button {
+  color: var(--text);
+  font-weight: 400;
+}
+
+.accounts-page .account-form label.check-row {
+  color: var(--text);
+  font-size: 12px;
 }

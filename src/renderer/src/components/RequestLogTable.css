@@ -2,28 +2,17 @@
   width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 7px;
   background: var(--surface);
 }
 
 .request-table {
   width: 100%;
   min-width: 720px;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.request-table th,
-.request-table td {
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  font-size: 12px;
-  white-space: nowrap;
 }
 
 .request-table th {
-  height: 42px;
+  height: 32px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 700;
@@ -31,26 +20,16 @@
   text-transform: uppercase;
 }
 
-.request-table tbody tr:last-child td {
-  border-bottom: 0;
+.request-table td {
+  height: 40px;
+  white-space: nowrap;
 }
 
-.request-table tbody tr:hover {
-  background: rgb(109 140 255 / 3%);
+.request-table td.mono,
+.request-table td:nth-child(5) .badge {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
 }
-
-.request-table th:nth-child(1),
-.request-table td:nth-child(1) { width: 92px; }
-.request-table th:nth-child(2),
-.request-table td:nth-child(2) { width: 190px; }
-.request-table th:nth-child(3),
-.request-table td:nth-child(3) { width: 150px; }
-.request-table th:nth-child(4),
-.request-table td:nth-child(4) { width: 150px; }
-.request-table th:nth-child(5),
-.request-table td:nth-child(5) { width: 82px; }
-.request-table th:nth-child(6),
-.request-table td:nth-child(6) { width: 90px; }
 
 .request-table-endpoint {
   overflow: hidden;
@@ -64,5 +43,5 @@
 }
 
 .request-table-wrap--compact {
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
 }

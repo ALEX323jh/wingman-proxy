@@ -4,12 +4,14 @@ export function Modal({
   open,
   title,
   children,
+  footer,
   onClose,
   busy = false
 }: {
   open: boolean
   title: string
   children: ReactNode
+  footer?: ReactNode
   onClose: () => void
   busy?: boolean
 }) {
@@ -41,7 +43,16 @@ export function Modal({
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       )).filter((element) => element.getAttribute('aria-hidden') !== 'true')
 
-    const focusFirst = () => (focusables()[0] ?? dialog).focus()
+    const focusFirst = () => {
+      const firstInput = dialog.querySelector<HTMLElement>(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled])'
+      )
+      const firstTab = dialog.querySelector<HTMLElement>('[role="tab"]:not([disabled])')
+      const firstFooterButton = dialog.querySelector<HTMLElement>(
+        '.modal__footer button:not([disabled])'
+      )
+      ;(firstInput ?? firstTab ?? firstFooterButton ?? focusables()[0] ?? dialog).focus()
+    }
     focusFirst()
 
     const onCancel = (event: Event) => {
@@ -119,10 +130,11 @@ export function Modal({
           disabled={busy}
           onClick={onClose}
         >
-          <span aria-hidden="true">×</span>
+          <span aria-hidden="true">{'\u00d7'}</span>
         </button>
       </div>
       {children}
+      {footer && <div className="modal__footer">{footer}</div>}
     </dialog>
   )
 }

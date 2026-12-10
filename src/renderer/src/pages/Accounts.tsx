@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AccountPublic, AccountStatus } from '../../../shared/types'
 import { AddAccountDialog } from '../components/AddAccountDialog'
 import { Modal } from '../components/Modal'
-import { Badge, Button, Icon } from '../components/ui'
+import { Button, Icon } from '../components/ui'
 import { formatPercent } from '../lib/format'
 import './Accounts.css'
 
@@ -14,11 +14,28 @@ interface Notice {
 const statusTones: Record<AccountStatus, 'success' | 'warn' | 'danger' | 'muted'> = {
   healthy: 'success',
   cooldown: 'warn',
-  exhausted: 'danger',
+  exhausted: 'warn',
   disabled: 'muted',
   error: 'danger',
   unsupported: 'danger',
   unknown: 'muted'
+}
+
+const statusLabels: Record<AccountStatus, string> = {
+  healthy: 'Healthy',
+  cooldown: 'Cooldown',
+  exhausted: 'Exhausted',
+  disabled: 'Disabled',
+  error: 'Error',
+  unsupported: 'Unsupported',
+  unknown: 'Unknown'
+}
+
+const toneClass: Record<'success' | 'warn' | 'danger' | 'muted', string> = {
+  success: 'healthy',
+  warn: 'warn',
+  danger: 'danger',
+  muted: 'neutral'
 }
 
 export function Accounts({
@@ -45,6 +62,8 @@ export function Accounts({
   const [renameName, setRenameName] = useState('')
   const [renameError, setRenameError] = useState<string | undefined>()
   const [renameSubmitting, setRenameSubmitting] = useState(false)
+  const [removing, setRemoving] = useState<AccountPublic | undefined>()
+  const [removeSubmitting, setRemoveSubmitting] = useState(false)
   const showSuccess = (message: string): void => {
     setNotice({ kind: 'success', message })
   }
@@ -154,12 +173,21 @@ export function Accounts({
   }
 
   const removeAccount = async (account: AccountPublic): Promise<void> => {
-    if (!window.confirm(`Remove ${account.name}?`)) return
+    setRemoving(account)
+  }
+
+  const confirmRemove = async (): Promise<void> => {
+    if (!removing || removeSubmitting) return
+    setRemoveSubmitting(true)
+    const account = removing
     const result = await window.wingman.accounts.remove(account.id)
+    setRemoveSubmitting(false)
     if (!result.ok) {
       showError(result.error.message)
+      setRemoving(undefined)
       return
     }
+    setRemoving(undefined)
     showSuccess(`${account.name} removed`)
     await loadAccounts()
   }
@@ -207,15 +235,16 @@ export function Accounts({
         <div className={`notice notice--${notice.kind}`} role={notice.kind === 'error' ? 'alert' : 'status'}>
           <span>{notice.message}</span>
           {notice.kind === 'error' && (
-            <button type="button" aria-label="Dismiss notice" onClick={() => setNotice(undefined)}>×</button>
+            <button type="button" aria-label="Dismiss notice" onClick={() => setNotice(undefined)}>
+              {'\u00d7'}
+            </button>
           )}
         </div>
       )}
 
       <div className="section-heading">
         <div>
-          <div className="eyebrow">Account manager</div>
-          <h2>Copilot accounts</h2>
+          <h1>Copilot accounts</h1>
         </div>
         <div className="section-actions">
           <Button variant="secondary" onClick={() => void refreshQuotas()} disabled={quotaRefresh || loading}>
@@ -232,8 +261,26 @@ export function Accounts({
       </div>
 
       {loading ? (
-        <article className="card empty-state empty-state--compact">
-          <p className="muted">Loading accounts...</p>
+        <article className="card accounts-table-card">
+          <div className="table-scroll">
+            <table className="table table--two-line accounts-table">
+              <colgroup>
+                <col style={{ width: '8%' }} /><col style={{ width: '25%' }} />
+                <col style={{ width: '14%' }} /><col style={{ width: '10%' }} />
+                <col style={{ width: '21%' }} /><col style={{ width: '22%' }} />
+              </colgroup>
+              <thead><tr><th>Enabled</th><th>Account</th><th>Status</th><th>Priority</th><th>Monthly budget</th><th>Actions</th></tr></thead>
+              <tbody>
+                {[0, 1, 2, 3].map((row) => (
+                  <tr key={row}>
+                    {[0, 1, 2, 3, 4, 5].map((cell) => (
+                      <td key={cell}><span className="skeleton accounts-skeleton" /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </article>
       ) : loadError ? (
         <article className="card error-banner">
@@ -258,7 +305,15 @@ export function Accounts({
       ) : (
         <article className="card accounts-table-card">
           <div className="table-scroll">
-            <table className="accounts-table">
+            <table className="table table--two-line accounts-table">
+              <colgroup>
+                <col style={{ width: '8%' }} />
+                <col style={{ width: '25%' }} />
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '10%' }} />
+                <col style={{ width: '21%' }} />
+                <col style={{ width: '22%' }} />
+              </colgroup>
               <thead>
                 <tr>
                   <th>Enabled</th>
@@ -293,20 +348,25 @@ export function Accounts({
                       </td>
                       <td>
                         <div className="account-cell">
-                          <strong>{account.name}</strong>
-                          {account.login && <span className="muted account-login">{account.login}</span>}
-                          <div className="badge-row">
-                            {account.manual && <Badge tone="success">main</Badge>}
-                            {account.tokenKind === 'oauth' && <Badge tone="success">OAuth</Badge>}
-                            {account.tokenKind === 'pat' && <Badge tone="danger">Unsupported (PAT)</Badge>}
-                            {account.tokenKind === 'unknown' && <Badge tone="warn">Unknown</Badge>}
+                          <div className="account-name-line">
+                            <strong>{account.name}</strong>
+                            {account.manual && <span className="tag">main</span>}
+                            {account.tokenKind === 'oauth' && <span className="tag">OAuth</span>}
+                            {account.tokenKind === 'pat' && <span className="tag">unsupported PAT</span>}
+                            {account.tokenKind === 'unknown' && <span className="tag">unknown</span>}
                           </div>
+                          {account.login && <small className="account-login">{account.login}</small>}
                           {account.tokenKind === 'pat' && (
                             <span className="account-hint">Not routable (PAT)</span>
                           )}
                         </div>
                       </td>
-                      <td><Badge tone={statusTones[account.status]}>{account.status}</Badge></td>
+                      <td>
+                        <span className={`account-status account-status--${toneClass[statusTones[account.status]]}`}>
+                          <span className="account-status-dot" aria-hidden="true" />
+                          {statusLabels[account.status]}
+                        </span>
+                      </td>
                       <td>
                         <input
                           className="priority-input"
@@ -325,10 +385,9 @@ export function Accounts({
                       </td>
                       <td>
                         <div className="budget-cell">
-                          <span className="mono">
-                            {formatPercent(account.quotaPercent)}
-                          </span>
-                          {account.quotaPercent !== undefined && (
+                          {typeof account.quotaPercent === 'number' && Number.isFinite(account.quotaPercent) ? (
+                            <>
+                              <span className="mono">{formatPercent(account.quotaPercent)}</span>
                             <div className="mini-progress">
                               <div
                                 style={{
@@ -336,6 +395,9 @@ export function Accounts({
                                 }}
                               />
                             </div>
+                            </>
+                          ) : (
+                            <span className="budget-unknown">Unknown</span>
                           )}
                         </div>
                       </td>
@@ -352,19 +414,28 @@ export function Accounts({
                             type="button"
                             className={`icon-button star-button${account.manual ? ' star-button--active' : ''}`}
                             title="Manual accounts are never auto-routed"
-                            aria-label={account.manual ? 'Unset main account' : 'Set as main account'}
+                            aria-label={account.manual ? 'Unset main account' : 'Set main account'}
                             onClick={() => void setManual(account)}
                           >
-                            ★
+                            <svg
+                              viewBox="0 0 24 24"
+                              width="16"
+                              height="16"
+                              aria-hidden="true"
+                              fill={account.manual ? 'currentColor' : 'none'}
+                              stroke="currentColor"
+                              strokeWidth="1.7"
+                              strokeLinejoin="round"
+                            >
+                              <path d="m12 2.8 2.8 5.68 6.27.91-4.54 4.43 1.07 6.25L12 17.52l-5.6 2.95 1.07-6.25-4.54-4.43 6.27-.91L12 2.8Z" />
+                            </svg>
                           </button>
                           <button
                             type="button"
-                            className="icon-button danger-button"
-                            aria-label={`Remove ${account.name}`}
-                            title={`Remove ${account.name}`}
+                            className="button button--danger remove-button"
                             onClick={() => void removeAccount(account)}
                           >
-                            ×
+                            Remove
                           </button>
                         </div>
                       </td>
@@ -405,8 +476,22 @@ export function Accounts({
         </div>
       )}
 
-      <Modal open={Boolean(renaming)} title="Rename account" onClose={closeRename} busy={renameSubmitting}>
+      <Modal
+        open={Boolean(renaming)}
+        title="Rename account"
+        onClose={closeRename}
+        busy={renameSubmitting}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeRename} disabled={renameSubmitting}>Cancel</Button>
+            <Button variant="primary" type="submit" form="rename-account-form" disabled={renameSubmitting}>
+              {renameSubmitting ? 'Saving...' : 'Save'}
+            </Button>
+          </>
+        }
+      >
         <form
+          id="rename-account-form"
           className="rename-form"
           onSubmit={(event) => {
             event.preventDefault()
@@ -424,13 +509,33 @@ export function Accounts({
               autoComplete="off"
             />
           </label>
-          <div className="modal__actions">
-            <Button variant="secondary" onClick={closeRename} disabled={renameSubmitting}>Cancel</Button>
-            <Button variant="primary" type="submit" disabled={renameSubmitting}>
-              {renameSubmitting ? 'Saving...' : 'Rename'}
-            </Button>
-          </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(removing)}
+        title="Remove account"
+        onClose={() => {
+          if (!removeSubmitting) setRemoving(undefined)
+        }}
+        busy={removeSubmitting}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRemoving(undefined)} disabled={removeSubmitting}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={() => void confirmRemove()} disabled={removeSubmitting}>
+              {removeSubmitting ? 'Removing...' : 'Remove'}
+            </Button>
+          </>
+        }
+      >
+        <div className="remove-confirmation">
+          <p>
+            Remove <strong>{removing?.name}</strong>?
+          </p>
+          <p className="muted">This action is irreversible and removes the account and its stored token.</p>
+        </div>
       </Modal>
     </div>
   )

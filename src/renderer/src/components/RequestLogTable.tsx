@@ -4,7 +4,7 @@ import './RequestLogTable.css'
 
 function formatLocalTime(ts: string): string {
   const date = new Date(ts)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return '\u2014'
   return date.toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -26,8 +26,21 @@ export function RequestLogTable({
   compact?: boolean
 }) {
   return (
-    <div className={`request-table-wrap${compact ? ' request-table-wrap--compact' : ''}`}>
-      <table className="request-table">
+    <div
+      className={`request-table-wrap${compact ? ' request-table-wrap--compact' : ''}`}
+      role="region"
+      aria-label="Recent requests"
+      tabIndex={0}
+    >
+      <table className="table request-table">
+        <colgroup>
+          <col style={{ width: '13%' }} />
+          <col style={{ width: '20%' }} />
+          <col style={{ width: '20%' }} />
+          <col style={{ width: '20%' }} />
+          <col style={{ width: '14%' }} />
+          <col style={{ width: '13%' }} />
+        </colgroup>
         <thead>
           <tr>
             <th>Time</th>
@@ -41,7 +54,9 @@ export function RequestLogTable({
         <tbody>
           {logs.length === 0 ? (
             <tr>
-              <td className="request-table-empty" colSpan={6}>No requests yet</td>
+              <td className="request-table-empty" colSpan={6}>
+                No requests yet - requests will appear after API traffic.
+              </td>
             </tr>
           ) : (
             logs.map((entry) => (
@@ -49,10 +64,10 @@ export function RequestLogTable({
                 <td className="mono">{formatLocalTime(entry.ts)}</td>
                 <td className="mono request-table-endpoint">{entry.endpoint}</td>
                 <td>{entry.model}</td>
-                <td>{entry.accountName ?? '—'}</td>
+                <td>{entry.accountName ?? '\u2014'}</td>
                 <td>
                   <Badge tone={statusTone(entry.status)}>
-                    {entry.status}
+                    {entry.status >= 200 && entry.status < 300 ? `${entry.status} OK` : String(entry.status)}
                   </Badge>
                 </td>
                 <td className="mono">{entry.latencyMs} ms</td>

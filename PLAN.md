@@ -735,7 +735,7 @@ reduced-motion correct.
 Verify: lint, typecheck, `npm test`, build, `npm run dev` both themes.
 Reviewed: automated checks passed; visual checks at 1200x800 and 900x600, dark and light; Accounts/Models/Usage/Settings render; Add account and Rename dialogs open, trap focus and return focus; no console errors.
 
-#### R3a - Stage 3 Dashboard - todo
+#### R3a - Stage 3 Dashboard - done (account 1 / t69)
 Depends: R2. Files: `pages/Dashboard.tsx`, `Dashboard.css`, `components/RequestLogTable.tsx/.css`.
 Do not touch Accounts/dialogs, other pages, main/preload/shared API or tests.
 Requirements: Stage 3 layout, budget card, stat cards, routing card, recent table with exact widths;
@@ -743,8 +743,9 @@ preserve refresh/auto-refresh/strategy save; skeletons, empty and error/Retry.
 Acceptance: 1200/900 sizes; table scrolls; quota percentage visible; labels not color-only; handlers
 unchanged.
 Verify: lint, typecheck, `npm test`, build, `npm run dev` both themes/sizes.
+Reviewed: automated checks; 1200x800/900x600 dark+light visuals; card density and 2xx status fix; no console errors.
 
-#### R3b - Stage 3 Accounts and dialogs - todo
+#### R3b - Stage 3 Accounts and dialogs - done (account 2 / t6b)
 Depends: R2. Files: `pages/Accounts.tsx`, `Accounts.css`, `components/AddAccountDialog.tsx`,
 `components/Modal.tsx` if needed. Do not touch Dashboard/other pages, main/preload/shared API or tests.
 Requirements: Accounts table/actions order; preserve Enabled/Priority/Test/main-star/Remove/Import/
@@ -755,6 +756,7 @@ Acceptance: all existing actions work; remove/cancel/rename validation/error pat
 trap/return focus; both themes/sizes.
 Verify: lint, typecheck, `npm test`, build, `npm run test:e2e`, `npm run dev`.
 Commit Stage 3 after R3a+R3b: `feat(ui): stage 3 dashboard and accounts`.
+Reviewed: automated checks incl. e2e; 1200x800/900x600 dark+light visuals; Accounts row density, dialogs, context menu and focus fix; no console errors.
 
 #### R4a - Stage 4 Models - todo
 Depends: R3a/R3b. Files: `pages/Models.tsx`, `Models.css`. Do not touch other pages/shared API/tests.

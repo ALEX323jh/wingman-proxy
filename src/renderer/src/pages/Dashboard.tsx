@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { AccountPublic, RequestLog, SettingsPublic } from '../../../shared/types'
 import { RequestLogTable } from '../components/RequestLogTable'
-import { StatCard } from '../components/ui'
+import { Badge, StatCard } from '../components/ui'
 import './Dashboard.css'
 
 interface DashboardData {
@@ -103,7 +103,6 @@ export function Dashboard() {
   const today = useMemo(() => new Date(), [data?.requests])
   const todayRequests = data?.requests.filter((request) => isToday(request.ts, today)) ?? []
   const accounts = data?.accounts ?? []
-  const healthyAccounts = accounts.filter((account) => account.status === 'healthy').length
   const healthyQuotaAccounts = accounts.filter((account) =>
     account.status === 'healthy' &&
     typeof account.quotaPercent === 'number' &&
@@ -127,26 +126,58 @@ export function Dashboard() {
   return (
     <div className="page-stack dashboard-page">
       <div className="section-heading dashboard-heading">
-        <h2>Dashboard</h2>
+        <h1>Dashboard</h1>
         <button
           className="button button--secondary dashboard-refresh"
           type="button"
           onClick={() => void refresh(true)}
           disabled={refreshing || strategySaving}
         >
-          {refreshing ? 'Refreshing…' : 'Refresh'}
+          {refreshing ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 
       {error && (
         <div className="notice notice--error dashboard-error" role="alert">
-          <span>{error}</span>
-          {!data && <button type="button" onClick={() => void refresh(true)}>Try again</button>}
+          <div>
+            <strong>Could not load dashboard data</strong>
+            <span>{error}</span>
+          </div>
+          <button type="button" onClick={() => void refresh(true)}>Retry</button>
         </div>
       )}
 
       {loading && !data ? (
-        <article className="card dashboard-state-card" role="status">Loading dashboard data…</article>
+        <div className="dashboard-loading" role="status" aria-label="Loading dashboard">
+          <article className="card dashboard-budget-card dashboard-skeleton-card">
+            <div className="skeleton dashboard-skeleton-title" />
+            <div className="skeleton dashboard-skeleton-caption" />
+            <div className="skeleton dashboard-skeleton-value" />
+            <div className="skeleton dashboard-skeleton-progress" />
+          </article>
+          <div className="dashboard-summary dashboard-skeleton-summary">
+            <article className="stat-card dashboard-skeleton-card">
+              <div className="skeleton dashboard-skeleton-title" />
+              <div className="skeleton dashboard-skeleton-value" />
+            </article>
+            <article className="stat-card dashboard-skeleton-card">
+              <div className="skeleton dashboard-skeleton-title" />
+              <div className="skeleton dashboard-skeleton-value" />
+            </article>
+          </div>
+          <article className="card dashboard-routing-card dashboard-skeleton-card">
+            <div className="skeleton dashboard-skeleton-title" />
+            <div className="skeleton dashboard-skeleton-select" />
+          </article>
+          <article className="card dashboard-table-skeleton dashboard-skeleton-card">
+            <div className="skeleton dashboard-skeleton-title" />
+            <div className="dashboard-skeleton-table">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div className="skeleton" key={index} />
+              ))}
+            </div>
+          </article>
+        </div>
       ) : !data ? (
         <article className="card dashboard-state-card" role="alert">
           <strong>Dashboard unavailable</strong>
@@ -160,13 +191,24 @@ export function Dashboard() {
                 <div>
                   <h3>Monthly budget</h3>
                   <p className="dashboard-budget-caption">
-                    Average across {healthyAccounts}/{accounts.length} healthy accounts with live quota data
+                    Average across {healthyQuotaAccounts.length}/{accounts.length} healthy accounts with live quota data
                   </p>
                 </div>
+                {averageQuota !== undefined && (
+                  <span className="dashboard-budget-meta">
+                    <span className="dashboard-live-dot" aria-hidden="true" />
+                    Healthy accounts
+                  </span>
+                )}
               </div>
-              <strong className="dashboard-budget-percent">
-                {averageQuota === undefined ? 'Checking...' : `${averageQuota.toFixed(1)}% remaining`}
-              </strong>
+              {averageQuota === undefined ? (
+                <strong className="dashboard-budget-neutral">No live quota data</strong>
+              ) : (
+                <div className="dashboard-budget-value">
+                  <strong className="dashboard-budget-percent">{averageQuota.toFixed(1)}%</strong>
+                  <span>remaining</span>
+                </div>
+              )}
               <div
                 className="progress"
                 role="progressbar"
@@ -174,14 +216,20 @@ export function Dashboard() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={averageQuota ?? 0}
+                aria-valuetext={averageQuota === undefined ? 'No live quota data' : `${averageQuota.toFixed(1)}% remaining`}
               >
-                <div className="progress__fill" style={{ width: `${averageQuota ?? 0}%` }} />
+                {averageQuota !== undefined && (
+                  <div className="progress__fill" style={{ width: `${averageQuota}%` }} />
+                )}
               </div>
             </article>
+          </section>
+
+          <section className="dashboard-kpi-grid" aria-label="Dashboard statistics">
             <StatCard
               label="Requests today"
               value={String(todayRequests.length)}
-              detail={`Of ${data.requests.length} recent logs`}
+              detail="Today"
             />
             <StatCard
               label="Active cooldowns"
@@ -190,18 +238,18 @@ export function Dashboard() {
             />
           </section>
 
-          <section className="dashboard-grid">
+          <section className="dashboard-grid" aria-label="Routing settings">
             <article className="card dashboard-routing-card">
               <div className="card__header">
                 <div>
                   <h3>Routing strategy</h3>
-                  <p className="dashboard-budget-caption">Changes require a restart to take effect.</p>
                 </div>
+                {restartRequired && <Badge tone="warn">Restart required</Badge>}
               </div>
               <label className="dashboard-strategy-field">
                 <span>Strategy</span>
                 <select
-                  className="text-input"
+                  className="select"
                   value={pendingStrategy ?? data.settings.router.strategy}
                   onChange={(event) => void changeStrategy(
                     event.target.value === 'priority' ? 'priority' : 'least-remaining'
@@ -212,13 +260,8 @@ export function Dashboard() {
                   <option value="priority">Priority</option>
                 </select>
               </label>
-              {strategySaving && <p className="dashboard-feedback" role="status">Saving strategy…</p>}
+              {strategySaving && <p className="dashboard-feedback" role="status">Saving strategy...</p>}
               {strategyError && <p className="dashboard-strategy-error" role="alert">{strategyError}</p>}
-              {restartRequired && (
-                <p className="dashboard-restart-hint" role="status">
-                  Restart Wingman to apply the routing strategy.
-                </p>
-              )}
             </article>
           </section>
 
