@@ -758,7 +758,7 @@ Verify: lint, typecheck, `npm test`, build, `npm run test:e2e`, `npm run dev`.
 Commit Stage 3 after R3a+R3b: `feat(ui): stage 3 dashboard and accounts`.
 Reviewed: automated checks incl. e2e; 1200x800/900x600 dark+light visuals; Accounts row density, dialogs, context menu and focus fix; no console errors.
 
-#### R4a - Stage 4 Models - review (account 2, t6w)
+#### R4a - Stage 4 Models - done (2026-12-12, 4fc331d)
 Depends: R3a/R3b. Files: `pages/Models.tsx`, `Models.css`. Do not touch other pages/shared API/tests.
 Requirements: Stage 4 layout; header Refresh+Save routing; routing card; fallback rows; drag and
 up/down; priority, read-only budget, threshold, Show/Hide model chips; empty/loading/error.
@@ -766,7 +766,7 @@ Preserve save/reorder/model-list handlers.
 Acceptance: 900px scroll; chips wrap; keyboard up/down; labels; no extra logic.\nReviewed: lint/typecheck/test/build/e2e pass; 1200x800 and 900x600 dark+light; 4-column routing retained; sticky state visible; row labels normal case; chips wrap and grow rows; no overlap.
 Verify: lint, typecheck, `npm test`, build, `npm run dev`.
 
-#### R4b - Stage 4 Usage - review (account 2, t6w)
+#### R4b - Stage 4 Usage - done (2026-12-12, 4fc331d)
 Depends: R3a/R3b. Files: `pages/Usage.tsx`, `Usage.css`. Do not touch other pages/shared API/tests.
 Requirements: Stage 4 summary and remaining-quota rows; preserve refresh; explicit "Unknown" with no
 bar; skeletons/empty/error+Retry. Summary stacks at <=950px; rows scroll.\nReviewed: lint/typecheck/test/build/e2e pass; 1200x800 and 900x600 dark+light; token badge moved into name cell; status no longer overlaps bar; Unknown has no bar; Today metrics and summary stack match the prototype.
