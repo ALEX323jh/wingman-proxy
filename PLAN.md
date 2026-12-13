@@ -827,16 +827,16 @@ Commit Stage 5: e657f9f `feat(ui): stage 5 logs status settings`.
 - R6a - Settings gear icon - done (`83aeded`). Replaced the ambiguous Settings SVG with a clear
   Lucide-style gear; preserved `aria-label`, `title`, `aria-pressed`, and click behavior. Visual
   review passed at 1200x800; lint/typecheck/build passed.
-- R6b - GitHub publication - done. Repo `ALEX323jh/wingman-proxy` is private; `main` was
-  fast-forwarded from `2f11282` to `83aeded`; `redesign-ui` pushed and tracking
-  `origin/redesign-ui`. Sensitive-data audit found no high-confidence secrets in tracked files or
-  history; `.env`, `node_modules`, `out`, `dist`, and `.briefs/` are ignored.
-- R6c - Windows installer - review. Built after the gear change with
-  `npm run dist`: `dist/Wingman-0.1.0-Setup.exe`, 100.13 MB, SHA256
-  `105B5E994C2665751CC022C6119A92086B0F08C58DC448B92527D3EBE6E14AA4`.
+- R6b - GitHub publication - done. `ALEX323jh/wingman-proxy` is public. Sensitive-data audit found
+  no high-confidence secrets in tracked files or history; local user paths were removed from PLAN;
+  `.env`, `node_modules`, `out`, `dist`, and `.briefs/` are ignored.
+- R6c - Windows installer - done. Rebuilt after the gear change with `npm run dist`:
+  `dist/Wingman-0.1.0-Setup.exe`, 104,994,616 bytes, SHA256
+  `031D6F56E51AF2B53EF15B0CDF6956BFAB9029748F6CD4E59B2757DFCC7D9DAE`.
   NSIS x64, version 0.1.0, unsigned (`NotSigned`); SmartScreen warning expected.
-- R6d - GitHub Release - todo/blocked. Decide whether to create tag/release `v0.1.0` and attach the
-  installer. Keep release private while the repository is private.
+- R6d - GitHub Release - done. Public release `v0.1.0` at
+  `https://github.com/ALEX323jh/wingman-proxy/releases/tag/v0.1.0` with installer, ZIP, blockmap,
+  and `latest.yml`.
 
 #### Stage 6 verification
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` passed before
@@ -844,16 +844,19 @@ Commit Stage 5: e657f9f `feat(ui): stage 5 logs status settings`.
 - App must be closed before rebuilding; the dev review process on port 9222 was stopped.
 
 ### 10.10 Stage 7 - Public repo and Scoop (2026-12-13)
-- S7a - ZIP target and release artifact - done (account 1 / t73). Added x64 ZIP target and `dist:scoop`; built `Wingman-0.1.0-win-x64.zip` (136,257,631 bytes) and preserved `Wingman-0.1.0-Setup.exe` (104,994,616 bytes). Lint/typecheck passed; no source changes. Add an x64 ZIP target while preserving the
-  NSIS installer; name the ZIP `Wingman-${version}-win-x64.zip` and keep the installer
-  `Wingman-${version}-Setup.exe`.
-- S7b - Public repository - todo. Re-audit tracked files/history, then make `wingman-proxy` public.
-- S7c - GitHub release v0.1.0 - todo. Tag the release commit and upload the NSIS installer, ZIP,
-  blockmap, and latest.yml.
-- S7d - Scoop bucket - todo. Create a public `scoop-wingman` bucket with `bucket/wingman.json` pointing
-  at the public release ZIP.
-- S7e - Verification - todo. Build both artifacts, verify hashes, validate the Scoop manifest, and test
-  install/update where possible.
+- S7a - ZIP target and release artifact - done (account 1 / t73). Added x64 ZIP target and
+  `dist:scoop`; built `Wingman-0.1.0-win-x64.zip` (136,257,631 bytes, SHA256
+  `F066FF66B1EB866D68FD6DD5A5D935A27045B0BA2306C7D400AD4E39A266DA74`) and preserved the NSIS
+  installer. ZIP root contains `Wingman.exe` and `resources/`. Lint/typecheck passed.
+- S7b - Public repository - done. Re-audited tracked files and full history for secrets/local paths,
+  then made `wingman-proxy` public.
+- S7c - GitHub release v0.1.0 - done. Tagged and published with the NSIS installer, x64 ZIP,
+  blockmap, and `latest.yml`.
+- S7d - Scoop bucket - done (account 1 / t74). Created public
+  `https://github.com/ALEX323jh/scoop-wingman` with `bucket/wingman.json`; app README includes Scoop
+  install commands.
+- S7e - Verification - review. Manifest JSON, hash, HTTP 200 for the release ZIP, and ZIP root were
+  verified. An actual `scoop install wingman` was not run because Scoop is not installed locally.
 
 #### Stage 7 rules
 - No secrets, tokens, certificates, `.env` files, or local user paths in the public repo.

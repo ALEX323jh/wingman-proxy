@@ -18,6 +18,16 @@ Wingman is a local-only Windows Electron app and Fastify gateway that pools GitH
 
 Closing the Wingman window hides the app to the system tray; the API keeps running. To stop Wingman completely, use **Quit Wingman** from the tray menu.
 
+## Install with Scoop
+
+```powershell
+scoop bucket add wingman https://github.com/ALEX323jh/scoop-wingman
+scoop install wingman
+scoop update wingman
+```
+
+The current build is unsigned, so Windows SmartScreen may warn before the app runs.
+
 ## Development
 
 ```powershell
