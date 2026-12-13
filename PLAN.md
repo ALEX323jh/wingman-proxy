@@ -773,22 +773,26 @@ bar; skeletons/empty/error+Retry. Summary stacks at <=950px; rows scroll.\nRevie
 Verify: lint, typecheck, `npm test`, build, `npm run dev`.
 Commit Stage 4 after both: `feat(ui): stage 4 models and usage`.
 
-#### R5a - Stage 5 Logs - todo
+#### R5a - Stage 5 Logs - done (2026-12-12; account 1 / t6x)
 Depends: R4a/R4b. Files: `pages/Logs.tsx`, `Logs.css`, `RequestLogTable.tsx/.css` if needed.
 Do not touch other pages/shared API/tests.
 Requirements: Stage 5 filters/summary/columns; live auto-refresh indicator; add `/v1/responses`
 endpoint; loading/empty/error+Retry; preserve 10s refresh. No prototype selector.
 Verify: lint, typecheck, `npm test`, build, `npm run dev`.
+Reviewed: e657f9f; lint/typecheck/105 tests/build/e2e pass; 1200x800 and 900x600 dark+light;
+filters/counts/live indicator/table scroll verified; no console errors.
 
-#### R5b - Stage 5 Status - todo
+#### R5b - Stage 5 Status - done (2026-12-12; account 2 / t6y)
 Depends: R4a/R4b. Files: `pages/Status.tsx`, `Status.css`. Do not touch other pages/shared API/tests.
 Requirements: Stage 5 gateway/counts, Copy base URL in header and card, eight-column health table,
 per-row Test states, empty/unavailable/Retry. Remove header "Test account" entirely.
 Acceptance: copy works; per-row pending/success/error labels; 900px scroll; no header Test; polling
 preserved.
 Verify: lint, typecheck, `npm test`, build, `npm run dev`.
+Reviewed: e657f9f; lint/typecheck/105 tests/build/e2e pass; 1200x800 and 900x600 dark+light;
+two-card summary, exact column widths, per-row short success, no header Test; no console errors.
 
-#### R5c - Stage 5 Settings - todo
+#### R5c - Stage 5 Settings - done (2026-12-12; account 1 / t71)
 Depends: R5a/R5b. Files: `pages/Settings.tsx`, `Settings.css`. Do not touch other pages/shared API/
 main/preload/tests.
 Requirements: header Reset/Save + Unsaved changes; Gateway/Routing/App cards with 210px label column;
@@ -796,7 +800,10 @@ all fields/actions; port 1-65535; theme on Save; default model text input; legac
 Acceptance: load/reset/save, key controls, theme-on-save, restart hints, unsaved state; no backend/IPC
 changes; both themes/sizes.
 Verify: lint, typecheck, `npm test`, build, `npm run test:e2e`, `npm run dev`.
-Commit Stage 5: `feat(ui): stage 5 logs status settings`.
+Reviewed: e657f9f; lint/typecheck/105 tests/build/e2e pass; theme-on-save verified (draft light stayed
+dark until Save), Reset restored 4141/dark, invalid port 0 shows labeled error; computed row 210px/155px,
+cards 17px 19px/r7, inputs 34px; 1200x800 and 900x600 dark+light; no console errors.
+Commit Stage 5: e657f9f `feat(ui): stage 5 logs status settings`.
 
 ### 10.6 Parallelization map
 - R0.2 -> R1 -> R2 sequential.
