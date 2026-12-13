@@ -822,3 +822,23 @@ Commit Stage 5: e657f9f `feat(ui): stage 5 logs status settings`.
 - Theme-on-save must not leave a preview theme after Reset or failed save.
 - Close Wingman before rebuild if output files are locked; do not kill unrelated processes.
 - Worktree has untracked source; baseline commit is required before Stage 1.
+
+### 10.8 Stage 6 - Release handoff (2026-12-13)
+- R6a - Settings gear icon - done (`83aeded`). Replaced the ambiguous Settings SVG with a clear
+  Lucide-style gear; preserved `aria-label`, `title`, `aria-pressed`, and click behavior. Visual
+  review passed at 1200x800; lint/typecheck/build passed.
+- R6b - GitHub publication - done. Repo `ALEX323jh/wingman-proxy` is private; `main` was
+  fast-forwarded from `2f11282` to `83aeded`; `redesign-ui` pushed and tracking
+  `origin/redesign-ui`. Sensitive-data audit found no high-confidence secrets in tracked files or
+  history; `.env`, `node_modules`, `out`, `dist`, and `.briefs/` are ignored.
+- R6c - Windows installer - review. Built after the gear change with
+  `npm run dist`: `dist/Wingman-0.1.0-Setup.exe`, 100.13 MB, SHA256
+  `105B5E994C2665751CC022C6119A92086B0F08C58DC448B92527D3EBE6E14AA4`.
+  NSIS x64, version 0.1.0, unsigned (`NotSigned`); SmartScreen warning expected.
+- R6d - GitHub Release - todo/blocked. Decide whether to create tag/release `v0.1.0` and attach the
+  installer. Keep release private while the repository is private.
+
+#### Stage 6 verification
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` passed before
+  packaging; installer packaging completed successfully.
+- App must be closed before rebuilding; the dev review process on port 9222 was stopped.
