@@ -10,6 +10,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "dist": "npm run build && electron-builder --win nsis --publish never",
+    "dist:scoop": "npm run build && electron-builder --win zip --publish never",
     "lint": "eslint . --ext .ts,.tsx",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",

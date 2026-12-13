@@ -1,6 +1,6 @@
 # PLAN — Wingman — standalone desktop app
 
-Project root: `C:\Users\alexd\wingman` (new, from scratch — NOT a fork).
+Project root: `<project-root>` (new, from scratch — NOT a fork).
 
 > Note: the previous PLAN.md described the completed "Offline Games Desktop App" project. It was
 > replaced by this plan; ask me to restore it if still needed.
@@ -538,7 +538,7 @@ Cross-part tasks never run concurrently. At the end of each part the manager pau
 7. **Secrets exposure:** never send plaintext tokens to renderer; redact logs; DPAPI at rest.
 
 ### Open questions (defaults assumed, change before build if wrong)
-- Folder `C:\Users\alexd\wingman` -> changeable.
+- Folder `<project-root>` -> changeable.
 - Default port `4141`, local-only (`127.0.0.1`); changeable if busy.
 - Single gateway key is enough (single-user) -> v1 supports 1, model allows N later.
 - No code signing / no auto-update in v1 -> unsigned installer, SmartScreen warning accepted.
@@ -651,7 +651,7 @@ Live testing proved:
 
 ### 10.1 Goal and scope
 Re-implement the renderer UI from the approved files in
-`C:\Users\alexd\OneDrive\Desktop\New folder` while preserving every existing workflow:
+`<legacy-project>` while preserving every existing workflow:
 Dashboard, Accounts, Models, Usage, Logs, Status, Settings, Add account (device flow + paste),
 Rename, Remove, tray lifecycle and all current API calls.
 
@@ -688,7 +688,7 @@ Rename, Remove, tray lifecycle and all current API calls.
 - No redesign outside the five approved stages.
 
 ### 10.4 Redesign conventions
-- Work in `C:\Users\alexd\wingman`; Windows, PowerShell 5.1.
+- Work in `<project-root>`; Windows, PowerShell 5.1.
 - Keep tasks small; do not refactor unrelated code. Never touch `.env`, credentials or `.briefs`.
 - Read the relevant stage spec and matching HTML before editing.
 - Preserve handlers and API calls; move markup/classes only unless a locked decision requires renderer
@@ -842,3 +842,20 @@ Commit Stage 5: e657f9f `feat(ui): stage 5 logs status settings`.
 - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e` passed before
   packaging; installer packaging completed successfully.
 - App must be closed before rebuilding; the dev review process on port 9222 was stopped.
+
+### 10.10 Stage 7 - Public repo and Scoop (2026-12-13)
+- S7a - ZIP target and release artifact - done (account 1 / t73). Added x64 ZIP target and `dist:scoop`; built `Wingman-0.1.0-win-x64.zip` (136,257,631 bytes) and preserved `Wingman-0.1.0-Setup.exe` (104,994,616 bytes). Lint/typecheck passed; no source changes. Add an x64 ZIP target while preserving the
+  NSIS installer; name the ZIP `Wingman-${version}-win-x64.zip` and keep the installer
+  `Wingman-${version}-Setup.exe`.
+- S7b - Public repository - todo. Re-audit tracked files/history, then make `wingman-proxy` public.
+- S7c - GitHub release v0.1.0 - todo. Tag the release commit and upload the NSIS installer, ZIP,
+  blockmap, and latest.yml.
+- S7d - Scoop bucket - todo. Create a public `scoop-wingman` bucket with `bucket/wingman.json` pointing
+  at the public release ZIP.
+- S7e - Verification - todo. Build both artifacts, verify hashes, validate the Scoop manifest, and test
+  install/update where possible.
+
+#### Stage 7 rules
+- No secrets, tokens, certificates, `.env` files, or local user paths in the public repo.
+- Keep the existing NSIS user flow; Scoop is an additional distribution channel.
+- The app stays unsigned until a code-signing certificate is configured.

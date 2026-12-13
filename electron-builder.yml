@@ -15,8 +15,12 @@ win:
     - target: nsis
       arch:
         - x64
-artifactName: Wingman-${version}-Setup.${ext}
+    - target: zip
+      arch:
+        - x64
+artifactName: Wingman-${version}-win-${arch}.${ext}
 nsis:
+  artifactName: Wingman-${version}-Setup.${ext}
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
