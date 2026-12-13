@@ -17,8 +17,8 @@ function copySettings(settings: SettingsPublic): SettingsPublic {
 
 function validateSettings(settings: SettingsPublic): SettingsErrors {
   const errors: SettingsErrors = {}
-  if (!Number.isInteger(settings.port) || settings.port < 1024 || settings.port > 65535) {
-    errors.port = 'Enter a whole port number from 1024 to 65535.'
+  if (!Number.isInteger(settings.port) || settings.port < 1 || settings.port > 65535) {
+    errors.port = 'Enter a whole port number from 1 to 65535.'
   }
   if (!Number.isFinite(settings.router.thresholdPercent) ||
       settings.router.thresholdPercent < 0 ||
@@ -181,7 +181,8 @@ export function Settings() {
       setSavedSettings(copySettings(saved))
       setPlaintextKey(undefined)
       setShowGatewayKey(false)
-      setNotice({ kind: 'success', message: 'Settings saved' })
+      document.documentElement.dataset.theme = saved.theme
+      setNotice({ kind: 'success', message: 'Settings saved.' })
       setRestartPending((current) => ({
         port: current.port || result.data.restartRequired,
         router: current.router || changedRouter
@@ -196,12 +197,29 @@ export function Settings() {
     }
   }
 
+  function resetSettings() {
+    if (!savedSettings) return
+    const reset = copySettings(savedSettings)
+    setSettings(reset)
+    setValidationAttempted(false)
+    setPlaintextKey(undefined)
+    setShowGatewayKey(false)
+    setKeyFeedback(undefined)
+    setNotice({ kind: 'success', message: 'Settings reset to saved values.' })
+    document.documentElement.dataset.theme = reset.theme
+  }
+
   if (loading || !settings) {
     return (
       <div className="page-stack settings-page">
-        <div className="section-heading"><h2>Settings</h2></div>
+        <header className="section-heading settings-heading">
+          <div>
+            <h1>Settings</h1>
+            <p className="settings-subtitle">Gateway, routing, and application preferences</p>
+          </div>
+        </header>
         {loading ? (
-          <article className="card settings-card" aria-live="polite">
+          <article className="card settings-card" aria-live="polite" aria-busy="true" role="status">
             <p className="muted">Loading settings…</p>
           </article>
         ) : (
@@ -219,20 +237,29 @@ export function Settings() {
 
   return (
     <div className="page-stack settings-page">
-      <div className="section-heading settings-heading">
-        <div><h2>Settings</h2><p className="settings-description">Configure the local gateway and request routing.</p></div>
+      <header className="section-heading settings-heading">
+        <div>
+          <h1>Settings</h1>
+          <p className="settings-subtitle">Gateway, routing, and application preferences</p>
+        </div>
         <div className="settings-heading__actions">
-          <button className="button button--secondary" type="button" onClick={() => void loadSettings()} disabled={saving}>Reset</button>
-          <button className={`button settings-save${dirty ? ' settings-save--primary' : ''}`} type="submit" form="settings-form" disabled={saving}>
+          {dirty && <span className="badge badge--warn">Unsaved changes</span>}
+          <button className="button button--secondary" type="button" onClick={resetSettings} disabled={saving}>Reset</button>
+          <button className="button button--primary settings-save" type="submit" form="settings-form" disabled={saving}>
             {saving ? 'Saving…' : 'Save'}
           </button>
         </div>
-      </div>
+      </header>
 
       {(restartPending.port || restartPending.router) && (
-        <div className="settings-restart" role="status">
-          {restartPending.port && <strong>Restart Wingman to apply the new port.</strong>}
-          {restartPending.router && <span>Restart Wingman to apply routing changes.</span>}
+        <div className="notice notice--warn settings-restart" role="status">
+          <strong>Restart required</strong>
+          <span>
+            {restartPending.port && 'Port'}
+            {restartPending.port && restartPending.router && ' and '}
+            {restartPending.router && 'routing'}
+            {' changes require a restart.'}
+          </span>
         </div>
       )}
       {notice && (
@@ -243,31 +270,47 @@ export function Settings() {
 
       <form id="settings-form" className="settings-grid" onSubmit={(event) => void saveSettings(event)} noValidate>
         <section className="card settings-card settings-card--gateway" aria-labelledby="gateway-heading">
-          <header className="card__header"><div><h2 id="gateway-heading">Gateway</h2><p className="settings-description">Connection details for the local API.</p></div></header>
+          <header className="card__header"><h2 id="gateway-heading">Gateway</h2></header>
           <div className="settings-fields">
-            <label className="settings-field">
-              <span>Port <em>Restart required</em></span>
-              <input
-                className="text-input"
-                type="number"
-                min="1024"
-                max="65535"
-                step="1"
-                value={Number.isNaN(settings.port) ? '' : settings.port}
-                aria-invalid={validationAttempted && Boolean(errors.port)}
-                onChange={(event) => updateSettings((current) => ({
-                  ...current,
-                  port: event.target.value === '' ? Number.NaN : Number(event.target.value)
-                }))}
-              />
-              {validationAttempted && errors.port && <span className="settings-field__error">{errors.port}</span>}
-            </label>
-            <label className="settings-field">
-              <span>Host <em>Local only</em></span>
-              <input className="text-input" type="text" value={settings.host} readOnly />
-            </label>
-            <div className="settings-field settings-field--wide">
-              <label htmlFor="settings-gateway-key">Gateway key</label>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-port">Port</label>
+                <p className="form-hint">Restart required after change</p>
+              </div>
+              <div className="settings-row__control">
+                <input
+                  id="settings-port"
+                  className="text-input mono"
+                  type="number"
+                  min="1"
+                  max="65535"
+                  step="1"
+                  value={Number.isNaN(settings.port) ? '' : settings.port}
+                  aria-invalid={validationAttempted && Boolean(errors.port)}
+                  onChange={(event) => updateSettings((current) => ({
+                    ...current,
+                    port: event.target.value === '' ? Number.NaN : Number(event.target.value)
+                  }))}
+                />
+                {validationAttempted && errors.port && (
+                  <div className="notice notice--error" role="alert">Port: {errors.port}</div>
+                )}
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-host">Host</label>
+                <p className="form-hint">Local only - read-only</p>
+              </div>
+              <div className="settings-row__control">
+                <input id="settings-host" className="text-input mono" type="text" value={settings.host} readOnly />
+              </div>
+            </div>
+            <div className="settings-row settings-row--gateway-key">
+              <div className="settings-row__label">
+                <span className="settings-field__label">Gateway key</span>
+              </div>
+              <div className="settings-row__control">
               <div className="settings-key-controls">
                 <input
                   id="settings-gateway-key"
@@ -283,99 +326,151 @@ export function Settings() {
                 <button className="button button--secondary" type="button" onClick={() => void regenerateGatewayKey()}>Regenerate</button>
               </div>
               {settings.gatewayKeyLegacy && (
-                <p className="settings-key-warning" role="alert">
-                  Legacy gateway key detected. Existing configuration was not replaced automatically.
-                </p>
+                <div className="notice notice--warn" role="alert">
+                  <strong>Legacy gateway key</strong>
+                  <span>Legacy gateway key detected. Existing configuration was not replaced automatically.</span>
+                </div>
               )}
-              {keyFeedback && <span className="settings-key-feedback" role="status">{keyFeedback}</span>}
+              {keyFeedback && <div className="notice notice--success settings-key-feedback" role="status">{keyFeedback}</div>}
+              </div>
             </div>
-            <label className="settings-field">
-              <span>Default model</span>
-              <input
-                className="text-input"
-                type="text"
-                value={settings.defaultModel}
-                aria-invalid={validationAttempted && Boolean(errors.defaultModel)}
-                onChange={(event) => updateSettings((current) => ({ ...current, defaultModel: event.target.value }))}
-              />
-              {validationAttempted && errors.defaultModel && <span className="settings-field__error">{errors.defaultModel}</span>}
-            </label>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-default-model">Default model</label>
+              </div>
+              <div className="settings-row__control">
+                <input
+                  id="settings-default-model"
+                  className="text-input"
+                  type="text"
+                  required
+                  value={settings.defaultModel}
+                  aria-invalid={validationAttempted && Boolean(errors.defaultModel)}
+                  onChange={(event) => updateSettings((current) => ({ ...current, defaultModel: event.target.value }))}
+                />
+                {validationAttempted && errors.defaultModel && (
+                  <div className="notice notice--error" role="alert">Default model: {errors.defaultModel}</div>
+                )}
+              </div>
+            </div>
           </div>
         </section>
 
         <section className="card settings-card" aria-labelledby="routing-heading">
-          <header className="card__header"><div><h2 id="routing-heading">Routing</h2><p className="settings-description">Choose how requests are assigned to accounts.</p></div></header>
+          <header className="card__header"><h2 id="routing-heading">Routing</h2></header>
           <div className="settings-fields">
-            <label className="settings-field settings-field--wide">
-              <span>Strategy</span>
-              <select
-                className="text-input"
-                value={settings.router.strategy}
-                onChange={(event) => updateRouter('strategy', event.target.value === 'priority' ? 'priority' : 'least-remaining')}
-              >
-                <option value="least-remaining">Least remaining</option>
-                <option value="priority">Priority</option>
-              </select>
-            </label>
-            <div className="settings-field settings-field--wide settings-switch-row">
-              <div><span className="settings-field__label">Sticky routing</span><p className="form-hint">Keep a conversation on its selected account.</p></div>
-              <button className={`toggle${settings.router.sticky ? ' toggle--on' : ''}`} type="button" role="switch" aria-checked={settings.router.sticky} aria-label="Sticky routing" onClick={() => updateRouter('sticky', !settings.router.sticky)}><span /></button>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-strategy">Strategy</label>
+              </div>
+              <div className="settings-row__control">
+                <select
+                  id="settings-strategy"
+                  className="text-input"
+                  value={settings.router.strategy}
+                  onChange={(event) => updateRouter('strategy', event.target.value === 'priority' ? 'priority' : 'least-remaining')}
+                >
+                  <option value="least-remaining">Least remaining</option>
+                  <option value="priority">Priority</option>
+                </select>
+              </div>
             </div>
-            <label className="settings-field">
-              <span>Cooldown <em>Seconds</em></span>
-              <input
-                className="text-input"
-                type="number"
-                min="0"
-                step="any"
-                value={Number.isNaN(settings.router.cooldownMs) ? '' : settings.router.cooldownMs / 1000}
-                onChange={(event) => updateRouter('cooldownMs', event.target.value === '' ? Number.NaN : Number(event.target.value) * 1000)}
-              />
-              {validationAttempted && errors.cooldownSeconds && <span className="settings-field__error">{errors.cooldownSeconds}</span>}
-            </label>
-            <label className="settings-field">
-              <span>Threshold <em>Percent</em></span>
-              <input
-                className="text-input"
-                type="number"
-                min="0"
-                max="100"
-                step="any"
-                value={Number.isNaN(settings.router.thresholdPercent) ? '' : settings.router.thresholdPercent}
-                onChange={(event) => updateRouter('thresholdPercent', event.target.value === '' ? Number.NaN : Number(event.target.value))}
-              />
-              {validationAttempted && errors.thresholdPercent && <span className="settings-field__error">{errors.thresholdPercent}</span>}
-            </label>
+            <div className="settings-row settings-switch-row">
+              <div className="settings-row__label">
+                <span className="settings-field__label">Sticky routing</span>
+                <p className="form-hint">Keep conversations on the same account</p>
+              </div>
+              <div className="settings-row__control settings-switch-control">
+                <button className={`toggle${settings.router.sticky ? ' toggle--on' : ''}`} type="button" role="switch" aria-checked={settings.router.sticky} aria-label="Sticky routing" onClick={() => updateRouter('sticky', !settings.router.sticky)}><span /></button>
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-cooldown">Cooldown seconds</label>
+              </div>
+              <div className="settings-row__control">
+                <input
+                  id="settings-cooldown"
+                  className="text-input mono"
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={Number.isNaN(settings.router.cooldownMs) ? '' : settings.router.cooldownMs / 1000}
+                  onChange={(event) => updateRouter('cooldownMs', event.target.value === '' ? Number.NaN : Number(event.target.value) * 1000)}
+                />
+                {validationAttempted && errors.cooldownSeconds && (
+                  <div className="notice notice--error" role="alert">Cooldown: {errors.cooldownSeconds}</div>
+                )}
+              </div>
+            </div>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-threshold">Threshold %</label>
+              </div>
+              <div className="settings-row__control">
+                <input
+                  id="settings-threshold"
+                  className="text-input mono"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="any"
+                  value={Number.isNaN(settings.router.thresholdPercent) ? '' : settings.router.thresholdPercent}
+                  onChange={(event) => updateRouter('thresholdPercent', event.target.value === '' ? Number.NaN : Number(event.target.value))}
+                />
+                {validationAttempted && errors.thresholdPercent && (
+                  <div className="notice notice--error" role="alert">Threshold: {errors.thresholdPercent}</div>
+                )}
+              </div>
+            </div>
           </div>
-          {unsavedRouterChange && <p className="settings-restart-hint">Restart required after saving routing changes.</p>}
+          {unsavedRouterChange && (
+            <div className="notice notice--warn settings-restart-hint" role="status">
+              <strong>Restart required</strong>
+              <span>Routing changes require a restart after saving.</span>
+            </div>
+          )}
         </section>
 
         <section className="card settings-card" aria-labelledby="app-heading">
-          <header className="card__header"><div><h2 id="app-heading">App</h2><p className="settings-description">Appearance and startup behavior.</p></div></header>
+          <header className="card__header"><h2 id="app-heading">App</h2></header>
           <div className="settings-fields">
-            <label className="settings-field settings-field--wide">
-              <span>Theme</span>
-              <select
-                className="text-input"
-                value={settings.theme}
-                onChange={(event) => {
-                  const theme = event.target.value as SettingsPublic['theme']
-                  document.documentElement.dataset.theme = theme
-                  updateSettings((current) => ({ ...current, theme }))
-                }}
-              >
-                <option value="dark">Dark</option>
-                <option value="light">Light</option>
-              </select>
-            </label>
-            <div className="settings-field settings-field--wide settings-switch-row">
-              <div><span className="settings-field__label">Start with Windows</span><p className="form-hint">Applies after restart.</p></div>
-              <button className={`toggle${settings.startWithWindows ? ' toggle--on' : ''}`} type="button" role="switch" aria-checked={settings.startWithWindows} aria-label="Start with Windows" onClick={() => updateSettings((current) => ({ ...current, startWithWindows: !current.startWithWindows }))}><span /></button>
+            <div className="settings-row">
+              <div className="settings-row__label">
+                <label htmlFor="settings-theme">Theme</label>
+              </div>
+              <div className="settings-row__control">
+                <select
+                  id="settings-theme"
+                  className="text-input"
+                  value={settings.theme}
+                  onChange={(event) => {
+                    const theme = event.target.value as SettingsPublic['theme']
+                    updateSettings((current) => ({ ...current, theme }))
+                  }}
+                >
+                  <option value="dark">Dark</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+            </div>
+            <div className="settings-row settings-switch-row">
+              <div className="settings-row__label">
+                <span className="settings-field__label">Start with Windows</span>
+              </div>
+              <div className="settings-row__control settings-switch-control">
+                <button className={`toggle${settings.startWithWindows ? ' toggle--on' : ''}`} type="button" role="switch" aria-checked={settings.startWithWindows} aria-label="Start with Windows" onClick={() => updateSettings((current) => ({ ...current, startWithWindows: !current.startWithWindows }))}><span /></button>
+              </div>
             </div>
           </div>
         </section>
       </form>
-      {validationAttempted && hasValidationErrors && <p className="settings-validation-summary" role="alert">Fix the highlighted fields before saving.</p>}
+      {validationAttempted && hasValidationErrors && (
+        <div className="notice notice--error settings-validation-summary" role="alert">
+          <strong>Validation error</strong>
+          <span>Fix the highlighted fields before saving.</span>
+        </div>
+      )}
     </div>
   )
 }

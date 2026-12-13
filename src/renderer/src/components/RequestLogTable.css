@@ -45,3 +45,12 @@
 .request-table-wrap--compact {
   border-radius: 7px;
 }
+
+.request-table-wrap--logs {
+  border: 0;
+  border-radius: 0;
+}
+
+.request-table--logs {
+  table-layout: fixed;
+}

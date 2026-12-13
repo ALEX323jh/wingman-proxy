@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { AccountPublic } from '../../../shared/types'
+import type { AccountPublic, AccountStatus } from '../../../shared/types'
+import { Badge, Button } from '../components/ui'
 import { formatPercent } from '../lib/format'
 import './Status.css'
 
@@ -10,13 +11,33 @@ interface StatusData {
 }
 
 type TestResult =
-  | { kind: 'success'; quota: string; modelCount: number }
+  | { kind: 'success'; quota?: string; modelCount: number }
   | { kind: 'error'; message: string }
 
+const statusLabels: Record<AccountStatus, string> = {
+  healthy: 'Healthy',
+  cooldown: 'Cooldown',
+  exhausted: 'Exhausted',
+  disabled: 'Disabled',
+  error: 'Error',
+  unknown: 'Unknown',
+  unsupported: 'Unsupported'
+}
+
+const statusTones: Record<AccountStatus, 'success' | 'warn' | 'danger' | 'muted'> = {
+  healthy: 'success',
+  cooldown: 'warn',
+  exhausted: 'danger',
+  disabled: 'muted',
+  error: 'danger',
+  unknown: 'muted',
+  unsupported: 'danger'
+}
+
 function relativeTime(value: string | undefined, now: number): string {
-  if (!value) return '—'
+  if (!value) return '\u2014'
   const timestamp = Date.parse(value)
-  if (Number.isNaN(timestamp)) return '—'
+  if (Number.isNaN(timestamp)) return '\u2014'
 
   const difference = Math.round((timestamp - now) / 1000)
   const absolute = Math.abs(difference)
@@ -42,12 +63,12 @@ function relativeTime(value: string | undefined, now: number): string {
 }
 
 function cooldownRemaining(value: string | undefined, now: number): string {
-  if (!value) return '—'
+  if (!value) return '\u2014'
   const timestamp = Date.parse(value)
-  if (Number.isNaN(timestamp)) return '—'
+  if (Number.isNaN(timestamp)) return '\u2014'
 
   const seconds = Math.ceil((timestamp - now) / 1000)
-  return seconds > 0 ? `in ${seconds}s` : '—'
+  return seconds > 0 ? `in ${seconds}s` : '\u2014'
 }
 
 function tokenLabel(kind: AccountPublic['tokenKind']): string {
@@ -129,11 +150,14 @@ export function Status() {
         }))
         return
       }
+      const quota = typeof result.data.quota.chatRemainingPercent === 'number'
+        ? formatPercent(result.data.quota.chatRemainingPercent)
+        : undefined
       setTestResults((current) => ({
         ...current,
         [id]: {
           kind: 'success',
-          quota: formatPercent(result.data.quota.chatRemainingPercent),
+          quota,
           modelCount: result.data.models.length
         }
       }))
@@ -154,102 +178,171 @@ export function Status() {
   const enabledAccounts = accounts.filter((account) => account.enabled)
   const healthyCount = accounts.filter((account) => account.status === 'healthy').length
   const cooldownCount = accounts.filter((account) => account.status === 'cooldown').length
+  const baseUrl = status ? `http://127.0.0.1:${status.port}` : ''
 
   return (
     <div className="page-stack status-page">
-      <div className="section-heading status-heading">
+      <header className="section-heading status-heading">
         <div>
-          <h2>Status</h2>
-          <p className="status-subtitle">Gateway availability and account health.</p>
+          <h1>Status</h1>
+          <p className="status-subtitle">Gateway availability and account health</p>
         </div>
-        <button
-          className="button button--secondary status-refresh"
-          type="button"
-          onClick={() => void refreshStatus(true)}
-          disabled={refreshing}
-        >
-          {refreshing && <span className="status-spinner" aria-hidden="true" />}
-          {refreshing ? 'Refreshing…' : 'Refresh'}
-        </button>
-      </div>
+        <div className="status-heading-actions">
+          <Button
+            variant="secondary"
+            className="status-refresh"
+            onClick={() => void refreshStatus(true)}
+            disabled={refreshing}
+          >
+            {refreshing && <span className="status-spinner" aria-hidden="true" />}
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </Button>
+          <Button variant="secondary" onClick={() => void copyBaseUrl()} disabled={!status}>
+            Copy base URL
+          </Button>
+        </div>
+      </header>
 
       {loadError && (
-        <div className="notice notice--error status-load-error" role="alert">
+        <div className="notice status-load-error" role="alert">
+          <strong>Could not load gateway status</strong>
           <span>{loadError}</span>
-          {!status && (
-            <button type="button" onClick={() => void refreshStatus(true)}>
-              Try again
-            </button>
-          )}
+          <Button variant="secondary" onClick={() => void refreshStatus(true)} disabled={refreshing}>
+            Retry
+          </Button>
         </div>
       )}
 
       {loading && !status ? (
-        <article className="card status-gateway-card" aria-live="polite">
-          <p className="muted">Loading gateway status…</p>
-        </article>
+        <>
+          <div className="status-summary status-loading-summary" aria-live="polite" aria-busy="true">
+            <article className="card status-gateway-card status-loading-card">
+              <div className="status-gateway-details">
+                <div className="status-loading-line status-loading-line--title" />
+                <div className="status-loading-line status-loading-line--port" />
+                <div className="status-loading-url-row">
+                  <div className="status-loading-line status-loading-line--url" />
+                  <div className="status-loading-line status-loading-line--button" />
+                </div>
+                <div className="status-loading-line status-loading-line--hint" />
+              </div>
+            </article>
+            <article className="card status-counts-card status-loading-card">
+              <div className="status-loading-counts">
+                {[0, 1, 2].map((item) => (
+                  <div className="status-loading-count" key={item}>
+                    <div className="status-loading-line status-loading-line--count" />
+                    <div className="status-loading-line status-loading-line--label" />
+                  </div>
+                ))}
+              </div>
+            </article>
+          </div>
+          <section className="status-accounts-section" aria-label="Loading Accounts health">
+            <header className="status-accounts-heading">
+              <h2>Accounts health</h2>
+              <p>Test results update per row</p>
+            </header>
+            <article className="card status-accounts-card status-loading-table" aria-label="Loading account health">
+              <div className="status-loading-table-header" />
+              {[0, 1, 2, 3].map((item) => (
+                <div className="status-loading-table-row" key={item}>
+                  {[0, 1, 2, 3, 4, 5, 6, 7].map((column) => (
+                    <div className="status-loading-line" key={column} />
+                  ))}
+                </div>
+              ))}
+            </article>
+          </section>
+        </>
       ) : status ? (
         <>
+          {status.running === false && (
+            <div className="notice status-running-warning" role="status">
+              <strong>Gateway stopped</strong>
+              <span>Account health may be unavailable.</span>
+            </div>
+          )}
+
+          <div className="status-summary">
           <article className="card status-gateway-card">
             <div className="status-gateway-details">
               <div className="status-gateway-title">
-                <h3>Gateway</h3>
-                <span className={`status-pill status-pill--${status.running ? 'success' : 'danger'}`}>
+                <strong>Gateway</strong>
+                <Badge tone={status.running ? 'success' : 'danger'}>
                   {status.running ? 'Running' : 'Stopped'}
-                </span>
+                </Badge>
               </div>
               <p className="status-port">Port <strong>{status.port}</strong></p>
               <div className="status-url-row">
-                <code className="status-url">http://127.0.0.1:{status.port}</code>
-                <button className="button button--secondary" type="button" onClick={() => void copyBaseUrl()}>
+                <input
+                  className="status-url"
+                  value={baseUrl}
+                  readOnly
+                  aria-label="Local base URL"
+                />
+                <Button variant="secondary" onClick={() => void copyBaseUrl()}>
                   Copy
-                </button>
+                </Button>
               </div>
-              <p className="status-local-hint">Local only</p>
+              <p className="status-local-hint">{'Local only \u2014 requests stay on this machine'}</p>
               {copyFeedback && <span className="status-copy-feedback" role="status">{copyFeedback}</span>}
             </div>
 
+          </article>
+
+          <article className="card status-counts-card" aria-label="Account counts">
             <dl className="status-counts">
-              <div>
-                <dt>Healthy</dt>
+              <div className="status-count">
                 <dd>{healthyCount}</dd>
+                <dt>Healthy</dt>
               </div>
-              <div>
-                <dt>Cooldown</dt>
+              <div className="status-count">
                 <dd>{cooldownCount}</dd>
+                <dt>Cooldown</dt>
               </div>
-              <div>
-                <dt>Enabled</dt>
+              <div className="status-count">
                 <dd>{enabledAccounts.length}</dd>
+                <dt>Enabled</dt>
               </div>
             </dl>
           </article>
+          </div>
 
-          <section className="card status-accounts-card" aria-labelledby="status-accounts-heading">
-            <header className="status-accounts-header">
-              <div>
-                <h3 id="status-accounts-heading">Accounts</h3>
-                <p className="status-subtitle">{accounts.length} configured</p>
-              </div>
+          <section className="status-accounts-section" aria-labelledby="status-accounts-heading">
+            <header className="status-accounts-heading">
+              <h2 id="status-accounts-heading">Accounts health</h2>
+              <p>Test results update per row</p>
             </header>
 
             {accounts.length === 0 ? (
-              <div className="status-empty">
+              <div className="card status-accounts-card status-empty">
                 <strong>No accounts configured</strong>
-                <p>Add a Copilot account to see its health and test the connection.</p>
+                <p>Add an account to see account health and test connection status.</p>
               </div>
             ) : (
+              <article className="card status-accounts-card">
               <div className="status-table-scroll" role="region" aria-label="Account health table" tabIndex={0}>
                 <table className="status-table">
+                  <colgroup>
+                    <col style={{ width: '15%' }} />
+                    <col style={{ width: '9%' }} />
+                    <col style={{ width: '11%' }} />
+                    <col style={{ width: '12%' }} />
+                    <col style={{ width: '20%' }} />
+                    <col style={{ width: '12%' }} />
+                    <col style={{ width: '13%' }} />
+                    <col style={{ width: '8%' }} />
+                  </colgroup>
                   <thead>
                     <tr>
                       <th scope="col">Account</th>
                       <th scope="col">Token kind</th>
                       <th scope="col">Status</th>
-                      <th scope="col">Cooldown</th>
+                      <th scope="col">Cooldown remaining</th>
                       <th scope="col">Last error</th>
                       <th scope="col">Last checked</th>
-                      <th scope="col">Quota</th>
+                      <th scope="col">Quota / test result</th>
                       <th scope="col">Test</th>
                     </tr>
                   </thead>
@@ -257,64 +350,80 @@ export function Status() {
                     {accounts.map((account) => {
                       const result = testResults[account.id]
                       const isTesting = Boolean(testing[account.id])
+                      const isPat = account.tokenKind === 'pat'
+                      const hasLogin = Boolean(account.login)
+                      const hasPatNote = isPat
+                      const rowClass = hasLogin || hasPatNote ? ' status-table-row--two-lines' : ''
                       return (
-                        <tr key={account.id}>
+                        <tr key={account.id} className={rowClass}>
                           <td>
                             <div className="status-account-name">
                               <strong>{account.name}</strong>
-                              {account.login && <span className="muted">{account.login}</span>}
-                              {account.tokenKind === 'pat' && (
-                                <span className="status-pat-note">Not routable (PAT)</span>
-                              )}
+                              {account.login && <span>{account.login}</span>}
+                              {isPat && <span className="status-pat-note">Not routable (PAT)</span>}
                             </div>
                           </td>
-                          <td><span className="status-token-badge">{tokenLabel(account.tokenKind)}</span></td>
                           <td>
-                            <span className={`status-pill status-pill--${account.status}`}>
-                              {account.status}
-                            </span>
+                            <Badge tone={account.tokenKind === 'oauth' ? 'success' : account.tokenKind === 'pat' ? 'danger' : 'muted'}>
+                              {tokenLabel(account.tokenKind)}
+                            </Badge>
                           </td>
-                          <td>{cooldownRemaining(account.cooldownUntil, now)}</td>
+                          <td>
+                            <Badge tone={statusTones[account.status]}>
+                              {statusLabels[account.status]}
+                            </Badge>
+                          </td>
+                          <td className="status-mono">{cooldownRemaining(account.cooldownUntil, now)}</td>
                           <td>
                             {account.lastError ? (
                               <span className="status-last-error" title={account.lastError}>
                                 {account.lastError}
                               </span>
-                            ) : '—'}
+                            ) : '\u2014'}
                           </td>
                           <td>
                             {account.lastCheckedAt ? (
                               <time dateTime={account.lastCheckedAt} title={new Date(account.lastCheckedAt).toLocaleString()}>
                                 {relativeTime(account.lastCheckedAt, now)}
                               </time>
-                            ) : '—'}
+                            ) : '\u2014'}
                           </td>
                           <td>
-                            {isTesting && <span className="status-result-pending">Testing…</span>}
-                            {!isTesting && result?.kind === 'success' && (
-                              <span className="status-result-success">
-                                {result.quota} remaining, {modelCountLabel(result.modelCount)}
+                            {isPat && <span className="status-pat-result" title="Test unavailable for PAT accounts">Test unavailable</span>}
+                            {!isPat && isTesting && (
+                              <span className="status-result-pending">
+                                <span className="status-spinner" aria-hidden="true" />
+                                Testing...
                               </span>
                             )}
-                            {!isTesting && result?.kind === 'error' && (
-                              <span className="status-result-error" role="alert">{result.message}</span>
+                            {!isPat && !isTesting && result?.kind === 'success' && (
+                                              <span
+                                                className="status-result-success"
+                                                title={`${result.quota ? `${result.quota} remaining, ` : ''}${modelCountLabel(result.modelCount)}`}
+                                              >
+                                                Test passed
+                              </span>
                             )}
-                            {!isTesting && !result && (
+                            {!isPat && !isTesting && result?.kind === 'error' && (
+                                              <span className="status-result-error" role="alert" title={result.message}>
+                                                Test failed
+                                              </span>
+                            )}
+                            {!isPat && !isTesting && !result && (
                               typeof account.quotaPercent === 'number' && Number.isFinite(account.quotaPercent)
                                 ? `${account.quotaPercent.toFixed(0)}% remaining`
-                                : '—'
+                                : '\u2014'
                             )}
                           </td>
                           <td>
-                            <button
-                              className="button button--secondary status-test-button"
-                              type="button"
+                            <Button
+                              variant="secondary"
+                              className="status-test-button"
                               onClick={() => void testAccount(account.id)}
-                              disabled={isTesting}
+                              disabled={isTesting || isPat}
                             >
-                              {isTesting && <span className="status-spinner" aria-hidden="true" />}
-                              {isTesting ? 'Testing…' : 'Test'}
-                            </button>
+                              {isTesting ? 'Testing...' : 'Test'}
+                            </Button>
                           </td>
                         </tr>
                       )
@@ -322,11 +431,12 @@ export function Status() {
                   </tbody>
                 </table>
               </div>
+              </article>
             )}
           </section>
         </>
       ) : !loading && (
-        <article className="card status-gateway-card" role="alert">
+        <article className="card status-gateway-card status-loading" role="alert">
           <p>Gateway status is unavailable.</p>
         </article>
       )}

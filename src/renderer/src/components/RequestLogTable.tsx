@@ -20,26 +20,41 @@ function statusTone(status: number): 'success' | 'warn' | 'danger' {
 
 export function RequestLogTable({
   logs,
-  compact = false
+  compact = false,
+  variant = 'default'
 }: {
   logs: RequestLog[]
   compact?: boolean
+  variant?: 'default' | 'logs'
 }) {
   return (
     <div
-      className={`request-table-wrap${compact ? ' request-table-wrap--compact' : ''}`}
+      className={`request-table-wrap${compact ? ' request-table-wrap--compact' : ''}${variant === 'logs' ? ' request-table-wrap--logs' : ''}`}
       role="region"
       aria-label="Recent requests"
       tabIndex={0}
     >
-      <table className="table request-table">
+      <table className={`table request-table${variant === 'logs' ? ' request-table--logs' : ''}`}>
         <colgroup>
-          <col style={{ width: '13%' }} />
-          <col style={{ width: '20%' }} />
-          <col style={{ width: '20%' }} />
-          <col style={{ width: '20%' }} />
-          <col style={{ width: '14%' }} />
-          <col style={{ width: '13%' }} />
+          {variant === 'logs' ? (
+            <>
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '18%' }} />
+              <col style={{ width: '19%' }} />
+              <col style={{ width: '11%' }} />
+            </>
+          ) : (
+            <>
+              <col style={{ width: '13%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '20%' }} />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '13%' }} />
+            </>
+          )}
         </colgroup>
         <thead>
           <tr>
@@ -55,7 +70,9 @@ export function RequestLogTable({
           {logs.length === 0 ? (
             <tr>
               <td className="request-table-empty" colSpan={6}>
-                No requests yet - requests will appear after API traffic.
+                {variant === 'logs'
+                  ? 'No matching requests.'
+                  : 'No requests yet - requests will appear after API traffic.'}
               </td>
             </tr>
           ) : (

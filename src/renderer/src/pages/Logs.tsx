@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RequestLog } from '../../../shared/types'
 import { RequestLogTable } from '../components/RequestLogTable'
 import { Button } from '../components/ui'
@@ -9,28 +9,35 @@ type StatusFilter = 'all' | '2xx' | '4xx' | '5xx'
 export function Logs() {
   const [logs, setLogs] = useState<RequestLog[]>([])
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | undefined>()
   const [endpoint, setEndpoint] = useState('all')
   const [account, setAccount] = useState('all')
   const [status, setStatus] = useState<StatusFilter>('all')
 
-  const load = async (): Promise<void> => {
-    setLoading(true)
+  const load = useCallback(async (manual = false): Promise<void> => {
+    if (manual) setRefreshing(true)
     setError(undefined)
-    const result = await window.wingman.logs.requests(200)
-    setLoading(false)
-    if (!result.ok) {
-      setError(result.error.message)
-      return
+    try {
+      const result = await window.wingman.logs.requests(200)
+      if (!result.ok) {
+        setError(result.error.message)
+        return
+      }
+      setLogs(result.data)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Could not load requests.')
+    } finally {
+      setLoading(false)
+      if (manual) setRefreshing(false)
     }
-    setLogs(result.data)
-  }
+  }, [])
 
   useEffect(() => {
     void load()
-    const timer = window.setInterval(() => void load(), 10_000)
+    const timer = window.setInterval(() => void load(false), 10_000)
     return () => window.clearInterval(timer)
-  }, [])
+  }, [load])
 
   const accountNames = useMemo(
     () =>
@@ -60,81 +67,115 @@ export function Logs() {
 
   return (
     <div className="page-stack logs-page">
-      <div className="section-heading">
-        <div>
-          <div className="eyebrow">Diagnostics</div>
-          <h2>Recent logs</h2>
-        </div>
-        <Button variant="secondary" onClick={() => void load()} disabled={loading}>
-          {loading ? 'Refreshing...' : 'Refresh'}
+      <header className="section-heading logs-heading">
+        <h1>Recent logs</h1>
+        <Button variant="secondary" onClick={() => void load(true)} disabled={refreshing}>
+          {refreshing ? 'Refreshing...' : 'Refresh'}
         </Button>
-      </div>
+      </header>
 
-      {error ? (
-        <article className="card logs-error">
-          <div>
-            <strong>Could not load requests</strong>
-            <p className="muted">{error}</p>
+      <div className="logs-card card">
+        <div className="logs-toolbar">
+          <label>
+            <select
+              className="text-input"
+              value={endpoint}
+              onChange={(event) => setEndpoint(event.target.value)}
+              aria-label="Endpoint"
+            >
+              <option value="all">{'Endpoint \u2014 All'}</option>
+              <option value="/v1/responses">/v1/responses</option>
+              <option value="/v1/chat/completions">/v1/chat/completions</option>
+              <option value="/v1/messages">/v1/messages</option>
+              <option value="/v1/messages/count_tokens">/v1/messages/count_tokens</option>
+            </select>
+          </label>
+          <label>
+            <select
+              className="text-input"
+              value={account}
+              onChange={(event) => setAccount(event.target.value)}
+              aria-label="Account"
+            >
+              <option value="all">{'Account \u2014 All'}</option>
+              {accountNames.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <select
+              className="text-input"
+              value={status}
+              onChange={(event) => setStatus(event.target.value as StatusFilter)}
+              aria-label="Status"
+            >
+              <option value="all">{'Status \u2014 All'}</option>
+              <option value="2xx">2xx</option>
+              <option value="4xx">4xx</option>
+              <option value="5xx">5xx</option>
+            </select>
+          </label>
+          <div className="logs-summary">
+            <span>Total 429s <strong>{rateLimitedCount}</strong></span>
+            <span>Filtered rows <strong>{filtered.length}</strong></span>
+            <span className="logs-live"><span className="logs-live-dot" aria-hidden="true" />Auto-refresh on</span>
           </div>
-          <Button variant="secondary" onClick={() => void load()}>Retry</Button>
-        </article>
-      ) : (
-        <>
-          <div className="logs-card card">
-            <div className="logs-toolbar">
-              <label>
-                <span>Endpoint</span>
-                <select
-                  className="text-input"
-                  value={endpoint}
-                  onChange={(event) => setEndpoint(event.target.value)}
-                >
-                  <option value="all">All endpoints</option>
-                  <option value="/v1/chat/completions">/v1/chat/completions</option>
-                  <option value="/v1/messages">/v1/messages</option>
-                  <option value="/v1/messages/count_tokens">/v1/messages/count_tokens</option>
-                </select>
-              </label>
-              <label>
-                <span>Account</span>
-                <select
-                  className="text-input"
-                  value={account}
-                  onChange={(event) => setAccount(event.target.value)}
-                >
-                  <option value="all">All accounts</option>
-                  {accountNames.map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Status</span>
-                <select
-                  className="text-input"
-                  value={status}
-                  onChange={(event) => setStatus(event.target.value as StatusFilter)}
-                >
-                  <option value="all">All statuses</option>
-                  <option value="2xx">Success 2xx</option>
-                  <option value="4xx">Client error 4xx</option>
-                  <option value="5xx">Server error 5xx</option>
-                </select>
-              </label>
-              <span className="logs-count muted">429s: {rateLimitedCount} · {filtered.length} shown</span>
+        </div>
+
+        {error && (
+          <article className="logs-error" role="alert">
+            <div>
+              <strong>Could not load recent logs</strong>
+              <p className="muted">{error}</p>
             </div>
+            <Button variant="secondary" onClick={() => void load(true)} disabled={refreshing}>
+              Retry
+            </Button>
+          </article>
+        )}
 
-            {logs.length === 0 && !loading ? (
-              <div className="logs-empty-explain">
-                <strong>No requests yet</strong>
-                <p className="muted">Send a request through an OpenAI or Anthropic endpoint to see it here.</p>
-              </div>
-            ) : (
-              <RequestLogTable logs={filtered} />
-            )}
+        {loading && logs.length === 0 ? (
+          <div className="logs-loading" role="status" aria-label="Loading recent logs">
+            <table className="table request-table logs-loading-table">
+              <colgroup>
+                <col style={{ width: '14%' }} />
+                <col style={{ width: '20%' }} />
+                <col style={{ width: '18%' }} />
+                <col style={{ width: '18%' }} />
+                <col style={{ width: '19%' }} />
+                <col style={{ width: '11%' }} />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Endpoint</th>
+                  <th>Model</th>
+                  <th>Account</th>
+                  <th>Status</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <tr key={index}>
+                    {Array.from({ length: 6 }).map((__, column) => (
+                      <td key={column}><span className="logs-skeleton" /></td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </>
-      )}
+        ) : logs.length === 0 && !error ? (
+          <div className="logs-empty-explain">
+            <strong>No requests yet</strong>
+            <p className="muted">Requests will appear here after API traffic.</p>
+          </div>
+        ) : logs.length === 0 ? null : (
+          <RequestLogTable logs={filtered} variant="logs" />
+        )}
+      </div>
     </div>
   )
 }
