@@ -855,7 +855,7 @@ Commit Stage 5: e657f9f `feat(ui): stage 5 logs status settings`.
 - S7d - Scoop bucket - done (account 1 / t74). Created public
   `https://github.com/ALEX323jh/scoop-wingman` with `bucket/wingman.json`; app README includes Scoop
   install commands.
-- S7e - Verification - review. Manifest JSON, hash, HTTP 200 for the release ZIP, and ZIP root were
+- S7e - Verification - done. Manifest JSON, hash, HTTP 200 for the release ZIP, and ZIP root were
   verified. An actual `scoop install wingman` was not run because Scoop is not installed locally.
 
 #### Stage 7 rules
